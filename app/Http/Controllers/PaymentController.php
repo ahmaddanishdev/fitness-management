@@ -45,7 +45,6 @@ class PaymentController extends Controller
             'method'         => $method,
             'status'         => 'Pending', // Pending until admin approves receipt
             'transaction_id' => 'TXN-' . strtoupper(uniqid()),
-            'paid_at'        => now(),
         ]);
 
         return response()->json([
@@ -60,7 +59,7 @@ class PaymentController extends Controller
     public function uploadReceipt(Request $request)
     {
         $request->validate([
-            'receipt'    => 'required|image|mimes:jpg,jpeg,png,pdf|max:5120',
+            'receipt'    => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
             'payment_id' => 'required|exists:payments,id',
         ]);
 
@@ -71,8 +70,7 @@ class PaymentController extends Controller
         $path = $request->file('receipt')->store('receipts', 'public');
 
         $payment->update([
-            'receipt_path'   => $path,
-            'receipt_status' => 'pending',
+            'receipt_path' => $path,
         ]);
 
         return response()->json(['status' => 'success', 'message' => 'Receipt uploaded successfully']);

@@ -434,10 +434,11 @@ function proceedToQR() {
         return;
     }
 
-    fetch("{{ route('payment.pay') }}", {
+    fetch("{{ route('payment.pay', [], false) }}", {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
+            'Accept': 'application/json',
             'X-CSRF-TOKEN': '{{ csrf_token() }}'
         },
         body: JSON.stringify({ 
@@ -446,7 +447,15 @@ function proceedToQR() {
             method: selectedMethod 
         })
     })
-    .then(res => res.json())
+    .then(async res => {
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+            throw new Error(data.message || 'Payment request failed. Please try again.');
+        }
+
+        return data;
+    })
     .then(data => {
         if (data.status === 'success') {
             currentPaymentId = data.payment_id;
@@ -459,7 +468,7 @@ function proceedToQR() {
             alert('Something went wrong. Please try again.');
         }
     })
-    .catch(() => alert('Network error. Please try again.'));
+    .catch(error => alert(error.message || 'Network error. Please try again.'));
 }
 
 function submitReceipt() {
@@ -475,11 +484,22 @@ function submitReceipt() {
     document.getElementById('uploadBtn').innerText = 'Uploading...';
     document.getElementById('uploadBtn').disabled  = true;
 
-    fetch("{{ route('payment.upload.receipt') }}", {
+    fetch("{{ route('payment.upload.receipt', [], false) }}", {
         method: 'POST',
+        headers: {
+            'Accept': 'application/json'
+        },
         body: form
     })
-    .then(res => res.json())
+    .then(async res => {
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+            throw new Error(data.message || 'Receipt upload failed. Please try again.');
+        }
+
+        return data;
+    })
     .then(data => {
         if (data.status === 'success') {
             const select = document.getElementById('membership_type');
@@ -495,7 +515,7 @@ function submitReceipt() {
             alert('Upload failed. Please try again.');
         }
     })
-    .catch(() => alert('Upload error. Please try again.'))
+    .catch(error => alert(error.message || 'Upload error. Please try again.'))
     .finally(() => {
         document.getElementById('uploadBtn').innerText = 'SUBMIT RECEIPT';
         document.getElementById('uploadBtn').disabled  = false;
