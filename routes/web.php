@@ -279,8 +279,8 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.'], function () {
         Route::put('/equipment-reports/{id}/status', [AdminEquipmentController::class, 'update'])
             ->name('equipment.update');
 
-        Route::delete('/equipment-reports/{id}', [AdminEquipmentController::class, 'destroy'])
-            ->name('equipment.destroy');
+Route::delete('/equipment-reports/{id}', [AdminEquipmentController::class, 'destroy'])
+    ->name('equipment.destroy');
 
         Route::get('/members', [AdminMembershipController::class, 'index'])
             ->name('members.index');

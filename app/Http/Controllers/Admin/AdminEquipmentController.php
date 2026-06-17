@@ -41,11 +41,17 @@ public function index()
 }
 
     // ✅ Admin can delete a report if needed
-    public function destroy($id)
-    {
-        $report = EquipmentReport::findOrFail($id);
-        $report->delete();
+public function destroy($id)
+{
+    // find() will return null instead of crashing with a 404 if it's missing
+    $report = EquipmentReport::find($id);
 
-        return back()->with('success', 'Report deleted.');
+    if ($report) {
+        $report->delete();
+        return redirect('admin/equipment-reports')->with('success', 'Deleted successfully');
     }
+
+    // If it's old/ghost data, just redirect back with an info message instead of a 404
+    return redirect('admin/equipment-reports')->with('error', 'Record already deleted or does not exist.');
+}
 }

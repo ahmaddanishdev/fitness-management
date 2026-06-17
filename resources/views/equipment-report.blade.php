@@ -454,14 +454,15 @@ th:nth-child(7), td:nth-child(7) { width: 13%; }
 </td>
                         
 
-                 <td>
+    <td style="padding: 15px;">
     @if($report->image)
-        <img src="{{ asset('storage/' . $report->image) }}" width="80">
+        <img src="{{ asset('storage/' . $report->image) }}" 
+             alt="Report Image" 
+             style="width: 60px; height: 60px; object-fit: cover; border-radius: 6px;">
     @else
-        No Photo
+        <span style="color: #aaa;">No image</span>
     @endif
 </td>
-
                         <td style="text-align:center; vertical-align:justify;">
                             @if($report->status == 'pending')
                                 <span style="
@@ -509,7 +510,7 @@ th:nth-child(7), td:nth-child(7) { width: 13%; }
     </span>
 </td>
                     </tr>
-                </td>
+</td>
                 @endif
             @endforeach
     </tbody>
