@@ -9,25 +9,26 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    public function up(): void
-    {
-        Schema::table('users', function (Blueprint $table) {
-            // Adds the 'type' column. 
-            // We use nullable() so existing users don't break, 
-            // and default('walk-in') to give new users a starting value.
-            //$table->string('type')->nullable()->default('walk-in')->after('role');
-              $table->boolean('is_active')->default(0);
+   public function up(): void
+{
+    if (\Illuminate\Support\Facades\Schema::hasTable('users')) {
+        \Illuminate\Support\Facades\Schema::table('users', function (\Illuminate\Database\Schema\Blueprint $table) {
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('users', 'is_active')) {
+                $table->boolean('is_active')->default(0);
+            }
         });
     }
+}
 
     /**
      * Reverse the migrations.
      */
     public function down(): void
-    {
-        Schema::table('users', function (Blueprint $table) {
-            // This allows you to undo the migration if needed
-            $table->dropColumn('type');
+{
+    if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'is_active')) {
+        \Illuminate\Support\Facades\Schema::table('users', function ($table) {
+            $table->dropColumn('is_active');
         });
     }
+}
 };
