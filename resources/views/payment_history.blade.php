@@ -396,7 +396,7 @@
     </div>
 </div>
 <script>
-let selectedMethod = 'Banking';
+let selectedMethod = '';
 let currentPaymentId = null;
 
 function updateUI() {
@@ -410,11 +410,29 @@ function updateUI() {
     document.getElementById('summary_plan').innerText   = plan;
 }
 
+/* 🔥 FIX: PAYMENT METHOD CLICK HANDLER */
+document.querySelectorAll('.method-box').forEach(box => {
+    box.addEventListener('click', function () {
+        document.querySelectorAll('.method-box').forEach(b => b.classList.remove('active'));
+
+        this.classList.add('active');
+
+        selectedMethod = this.innerText.trim();
+        document.getElementById('payment_method_input').value = selectedMethod;
+    });
+});
+
 function proceedToQR() {
     const select = document.getElementById('membership_type');
     const opt    = select.options[select.selectedIndex];
     const price  = opt.getAttribute('data-price');
-    const plan   = select.value;
+    const plan   = opt.value;
+
+    // 🔥 VALIDATION FIX
+    if (!selectedMethod) {
+        alert('Please select a payment method.');
+        return;
+    }
 
     fetch("{{ route('payment.pay') }}", {
         method: 'POST',
@@ -422,7 +440,11 @@ function proceedToQR() {
             'Content-Type': 'application/json',
             'X-CSRF-TOKEN': '{{ csrf_token() }}'
         },
-        body: JSON.stringify({ plan: plan, amount: price, method: selectedMethod })
+        body: JSON.stringify({ 
+            plan: plan, 
+            amount: price, 
+            method: selectedMethod 
+        })
     })
     .then(res => res.json())
     .then(data => {
